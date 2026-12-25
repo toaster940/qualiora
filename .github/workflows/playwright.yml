@@ -47,7 +47,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
       - run: npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: component-report
@@ -74,7 +74,7 @@ jobs:
           key: quality-${{ github.ref_name }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: quality-${{ github.ref_name }}-${{ matrix.shard }}-
       - run: npm run test:all -- --grep-invert @visual --shard=${{ matrix.shard }}/2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: blob-${{ matrix.shard }}
@@ -82,7 +82,7 @@ jobs:
           retention-days: 14
       - if: always()
         run: npm run quality:report
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: quality-${{ matrix.shard }}
@@ -102,7 +102,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium
       - run: npx playwright test tests/ui/visual.spec.ts --project=chromium
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows-visual-results
@@ -125,7 +125,7 @@ jobs:
           path: all-blob-reports
           merge-multiple: true
       - run: npx playwright merge-reports --reporter html ./all-blob-reports
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: merged-playwright-report
           path: playwright-report
@@ -148,7 +148,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:bdd -- --profile ${{ matrix.profile }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cucumber-${{ matrix.profile }}
@@ -173,13 +173,13 @@ jobs:
           npm run test:performance -- stress
           npm run test:performance -- spike
           npm run test:performance -- soak
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: latency
           path: artifacts/performance
       - run: npm run qa:docker
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: service-results
@@ -197,7 +197,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium
       - run: npx playwright test tests/ui/visual.spec.ts --project=chromium
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: visual-diffs
