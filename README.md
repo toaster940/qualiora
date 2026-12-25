@@ -1,6 +1,72 @@
-# Playwright TypeScript Quality Lab
+# Qualiora
+
+Qualiora is a Playwright and TypeScript quality engineering framework. Run UI, API, BDD and service checks from the CLI or **Orbit**, the local dashboard.
+
+## How Qualiora works
+
+Follow the left branch to run an existing suite. The right branch shows how Qualiora proposes new checks and where you review them.
+
+```mermaid
+flowchart TD
+    orbit["Orbit dashboard"] --> scripts
+    cli["Qualiora CLI"] --> scripts
+    ci["GitHub Actions"] --> scripts
+    scripts["Shared npm scripts"]
+
+    scripts --> suites["Existing test suites<br/>UI · API · BDD · Booking"]
+    suites --> support["Shared test code<br/>Fixtures · Page objects<br/>API clients"]
+    scripts --> agents["Agent workflows<br/>Listings OpenAPI contract<br/>Coverage gaps · UI scans"]
+    agents --> review["Review generated tests<br/>Edit or reject proposals"]
+
+    support --> run
+    review -->|Approve and run| run
+    run["Playwright and Cucumber<br/>Local processes or Docker"]
+    run -->|Orbit runs| live["Live console<br/>Progress and test status"]
+    run --> reports["Reports and evidence<br/>HTML · JSON · Traces"]
+    reports --> analysis["Quality analysis<br/>Failures · Flaky tests<br/>Requirement traceability"]
+
+    classDef entry fill:#eeebff,stroke:#7765db,color:#30256b
+    classDef core fill:#4338ca,stroke:#3730a3,color:#fff
+    classDef gate fill:#fff5dc,stroke:#c5891d,color:#704300
+    classDef output fill:#e6f8f2,stroke:#26967b,color:#125846
+    class orbit,cli,ci entry
+    class scripts,run core
+    class review gate
+    class live,reports,analysis output
+```
+
+**Try the flow.** Choose **Docker → API → Run in Docker** in Orbit, or run `npx qualiora docker api`. Orbit streams test status for runs started from the dashboard. Both routes save a separate HTML report under `artifacts/qualiora-api-*/report/index.html`.
+
+The [agent pipeline](docs/ORBIT-AGENTS.md) checks coverage gaps, proposes tests and analyzes results. By default it runs the existing local API suite. Generated tests wait for approval. See [architecture and extension points](docs/ARCHITECTURE.md) for the fixtures, API clients and reporting layers.
+
+## Qualiora CLI
+
+From the project root, use Node.js 24 or newer and run `npm ci`. Install browsers for local runs with `npx playwright install chromium firefox webkit`.
+
+```sh
+npx qualiora --help
+npx qualiora orbit
+npx qualiora test
+npx qualiora test tests/ui/tasks.spec.ts --project=chromium --headed
+npx qualiora docker api
+npx qualiora pipeline
+```
+
+Use `api`, `ui`, `smoke` or `bdd` to run a focused suite. Use `generate`, `review` and `execute` for API scenarios, or `coverage`, `analyse` and `flakes` to inspect test quality. The CLI accepts the existing npm script names. For example, `npx qualiora test:bdd --tags @payment` runs the same scenarios as `npm run test:bdd -- --tags @payment`. You can also run `npm run qualiora -- <command>`.
+
+New to test automation? Follow [Your first hour with Qualiora](START-HERE.md) to try the demo, watch a test run, read the code and write your first check.
+
+## Local dashboard
+
+Open the [Orbit agents guide](docs/ORBIT-AGENTS.md) for the quality pipeline, Swagger import, generation, review, failure investigation and defect export.
+
+Start `npx qualiora orbit` or `npm run dashboard` and open [Orbit](http://127.0.0.1:4180). Use **New run** for local suites, **Docker** for container builds and tests, and **Run agent** for investigations and scenario workflows. The [dashboard guide](docs/QUALITY.md#local-dashboard) covers live results, reports and prerequisites.
+
+See the [quality engineering guide](docs/QUALITY.md) for the phase checks, CI policy, test environments, historical reporting, performance profiles and AI scenario review workflow.
 
 A runnable automation reference with a local web app, typed API tests, browser tests, Cucumber features, two MCP servers, and an embedded QA agent. Playwright **1.64.1**, TypeScript strict mode, Node.js **24 LTS**. No external test website or API key is required for normal tests.
+
+Try the [AI listing test lab](lab/README.md) for a local API, reviewed test generation and a two-model benchmark. Run `npm run eval:controls` without model credentials.
 
 Verification history and current results are recorded in [verification evidence](docs/VERIFICATION.md). See the [feature map](docs/FEATURES.md) and [UI component examples](docs/UI-COMPONENTS.md).
 
@@ -110,11 +176,13 @@ Live AI needs an API key and incurs provider usage. It is not invoked by CI. Age
 The workflow in `.github/workflows/playwright.yml` is ready when **this directory is the repository root**. The enclosing QA-AUTOMATION repository also has a workflow pointing at this subfolder. CI runs lint/type/format/integration gates, browser/mobile tests across two shards, Windows visual comparison, then merges reports. No remote CI execution is claimed by local verification.
 
 ```sh
-docker build -t quality-lab .
-docker run --rm --ipc=host quality-lab
+npx qualiora docker status
+npx qualiora docker build
+npx qualiora docker regression
+npx qualiora docker booking
 ```
 
-Docker runs functional tests with the matching official Playwright image. Docker execution requires Docker and has not been exercised on this Windows host.
+See the [Docker guide](docs/DOCKER.md) for containerized Playwright and Cucumber runs, the PostgreSQL stack, live results and separate reports.
 
 Copy `.env.example` to `.env` to change the local port: change **both** `PORT` and `BASE_URL`. The checked-in HAR is bound to the default port; the recording/replay example uses the configured URL. The supplied tests deliberately target the local demo app. To test your real product, replace page objects, endpoints, auth and data fixtures; setting `BASE_URL` alone does not adapt these examples.
 
@@ -127,3 +195,7 @@ See [feature coverage and boundaries](docs/FEATURES.md) and [architecture](docs/
 - [Playwright MCP](https://github.com/microsoft/playwright-mcp)
 - [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
 - [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling)
+
+## Isolated booking tests
+
+Run `npm run qa:docker` for the [five-container QA environment](qa/README.md) or `npm run qa:local` for the same API tests using local Node processes.

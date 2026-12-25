@@ -1,3 +1,4 @@
+import { account } from '../../src/factories/data.js';
 import { World, type IWorldOptions } from '@cucumber/cucumber';
 import {
   chromium,
@@ -29,6 +30,7 @@ export class QAWorld extends World<Parameters> {
   api!: TaskClient;
   context?: BrowserContext;
   page?: Page;
+  paymentPage?: Page;
   workspace?: WorkspacePage;
   response?: APIResponse;
   task?: Task;
@@ -48,7 +50,7 @@ export class QAWorld extends World<Parameters> {
   async signIn() {
     await expect(
       await this.request.post('/api/login', {
-        data: { email: 'qa@example.com', password: 'Playwright123!' },
+        data: account(),
       }),
     ).toBeOK();
     this.authenticated = true;

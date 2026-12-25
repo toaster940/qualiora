@@ -139,7 +139,7 @@ const modelContext = document.modelContext ?? navigator.modelContext;
 if (modelContext)
   modelContext.registerTool({
     name: 'quality_sum',
-    description: 'Add two numbers for the Quality Lab WebMCP example',
+    description: 'Add two numbers for the Qualiora WebMCP example',
     inputSchema: {
       type: 'object',
       properties: { a: { type: 'number' }, b: { type: 'number' } },

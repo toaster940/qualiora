@@ -10,3 +10,7 @@ all-blob-reports/
 recordings/*
 !recordings/examples/
 !.env.example
+/lab/suite.spec.ts
+
+.env.*
+!.env.example

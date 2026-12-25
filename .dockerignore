@@ -9,3 +9,15 @@ blob-report
 .env
 playwright/.auth
 .git
+.env.*
+**/.env
+**/.env.*
+**/.npmrc
+**/.auth
+**/*.pem
+**/*.key
+**/artifacts
+recordings/*.spec.ts
+lab/suite.spec.ts
+.vscode
+.github

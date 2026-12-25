@@ -1,5 +1,5 @@
 {
-  "name": "playwright-ts-enterprise",
+  "name": "qualiora",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,9 @@
     "node": ">=24"
   },
   "scripts": {
+    "qa:local": "playwright test -c qa/playwright.config.ts",
+    "qa:docker": "sh qa/run.sh",
+    "qa:check": "tsc -p qa",
     "setup": "npm ci && playwright install chromium firefox webkit",
     "app": "tsx src/demo/server.ts",
     "test": "playwright test",
@@ -24,7 +27,7 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run test:integration && npm test && npm run test:bdd",
+    "check": "npm run check:phase && npm run test:performance && npm run eval:controls && npm run eval:regression",
     "report": "playwright show-report",
     "trace": "playwright show-trace",
     "codegen": "tsx scripts/codegen.ts",
@@ -51,27 +54,71 @@
     "test:ui:components:all": "playwright test tests/ui/components.spec.ts --project=*",
     "test:bdd:components": "tsx scripts/cucumber.ts --tags @components",
     "test:bdd:components:firefox": "tsx scripts/cucumber.ts --profile firefox --tags @components",
-    "test:bdd:components:webkit": "tsx scripts/cucumber.ts --profile webkit --tags @components"
+    "test:bdd:components:webkit": "tsx scripts/cucumber.ts --profile webkit --tags @components",
+    "demo:api": "tsx lab/server.ts",
+    "agent:scenarios": "tsx lab/draft.ts",
+    "agent:generate": "tsx lab/cli.ts generate",
+    "agent:execute": "tsx lab/cli.ts execute",
+    "eval:benchmark": "tsx lab/benchmark.ts",
+    "eval:report": "tsx lab/cli.ts report",
+    "eval:controls": "tsx lab/run.ts controls",
+    "eval:check": "tsc -p lab && tsx lab/check.ts",
+    "test:qa": "node --import tsx scripts/target.ts qa",
+    "test:integration-env": "node --import tsx scripts/target.ts integration-env",
+    "test:preview": "node --import tsx scripts/target.ts preview",
+    "test:staging": "node --import tsx scripts/target.ts staging",
+    "test:production:smoke": "node --import tsx scripts/health.ts",
+    "check:phase": "npm run typecheck && npm run lint && npm run format:check && npm run qa:check && npm run eval:check && npm run test:integration && npm run qa:local && npm test && npm run quality:report && npm run test:bdd",
+    "quality:report": "node --import tsx scripts/dashboard.ts",
+    "test:contract": "tsx --test tests/integration/contract.test.ts",
+    "sbom": "npm sbom --sbom-format=cyclonedx --package-lock-only",
+    "test:performance": "tsx scripts/performance.ts",
+    "test:android": "tsx scripts/device.ts",
+    "agent:review": "tsx lab/cli.ts review",
+    "eval:regression": "tsx lab/regression.ts",
+    "test:critical": "playwright test --grep \"@smoke|@critical\"",
+    "dashboard": "node --import tsx src/console/server.ts",
+    "dashboard:check": "node --import tsx scripts/dashboard-check.ts",
+    "agent:fixtures:check": "node --import tsx scripts/agent-fixture-check.ts",
+    "dashboard:agents:check": "node --import tsx scripts/agent-dashboard-check.ts",
+    "agent:workflow": "node --import tsx src/agent/workflow.ts",
+    "qualiora": "node scripts/qualiora.mjs",
+    "orbit": "npm run dashboard",
+    "docker": "node --import tsx scripts/docker.ts",
+    "dashboard:docker:check": "node --import tsx scripts/docker-dashboard-check.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "dotenv": "17.4.2",
     "express": "5.3.0",
     "openai": "7.45.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@cucumber/cucumber": "13.3.0",
     "@eslint/js": "10.0.1",
+    "@fontsource-variable/inter": "5.3.2",
     "@playwright/mcp": "0.0.83",
     "@playwright/test": "1.64.1",
     "@types/express": "5.0.6",
     "@types/node": "24.19.2",
-    "eslint": "10.13.0",
+    "@types/pg": "^8.23.1",
+    "ajv": "8.20.0",
+    "eslint": "10.17.0",
+    "lucide": "1.94.0",
+    "pg": "^8.23.1",
     "prettier": "3.9.10",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.72.1"
+    "typescript-eslint": "8.76.0"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
+  },
+  "description": "Qualiora quality engineering framework with Playwright, Cucumber, AI workflows and the Orbit dashboard",
+  "bin": {
+    "qualiora": "scripts/qualiora.mjs"
   }
 }

@@ -1,8 +1,15 @@
+import { account } from '../../src/factories/data.js';
 import { test, expect } from '../fixtures.js';
 
 test(
   'CRUD lifecycle with schema validation @smoke',
-  { tag: '@api', annotation: { type: 'requirement', description: 'TASK-001' } },
+  {
+    tag: '@api',
+    annotation: [
+      { type: 'requirement', description: 'TASK-001' },
+      { type: 'owner', description: 'Workspace' },
+    ],
+  },
   async ({ api }) => {
     const task = await test.step('Create and validate contract', () =>
       api.create('Ship reliable automation'));
@@ -52,7 +59,7 @@ test('request contexts isolate cookies and tenant data', async ({
   try {
     expect((await other.get('/api/me')).status()).toBe(401);
     await other.post('/api/login', {
-      data: { email: 'qa@example.com', password: 'Playwright123!' },
+      data: account(),
     });
     expect(await (await other.get('/api/tasks')).json()).toEqual([]);
     await other.delete('/api/namespace');

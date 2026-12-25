@@ -3,17 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>UI Component Lab | Quality Lab</title>
+    <title>UI Component Lab | Qualiora</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="components.css" />
   </head>
   <body>
     <header>
-      <a href="/" aria-label="Quality Lab home">QL / Quality Lab</a><a href="/">Task workspace</a>
+      <a href="/" aria-label="Qualiora home">Qualiora</a><a href="/">Task workspace</a>
     </header>
     <main>
       <h1>UI component lab</h1>
       <p>Interactive examples for mouse, keyboard, validation and cross-browser automation.</p>
+      <section aria-labelledby="payment-heading">
+        <h2 id="payment-heading">Demo payment</h2>
+        <div class="controls">
+          <a href="payment.html" target="_blank" rel="noopener"
+            >Payment Link Button (opens in a new tab)</a
+          >
+        </div>
+      </section>
       <section aria-labelledby="dropdown-heading">
         <h2 id="dropdown-heading">Dropdowns and autocomplete</h2>
         <div class="component-grid">
@@ -325,7 +333,7 @@
         ><button id="confirm-archive">Confirm archive</button>
       </dialog>
     </main>
-    <footer>Quality Lab · UI component examples</footer>
+    <footer>Qualiora · UI component examples</footer>
     <script type="module" src="components.js"></script>
   </body>
 </html>

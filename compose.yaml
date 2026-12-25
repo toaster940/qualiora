@@ -1,0 +1,97 @@
+x-service: &service
+  image: ${COMPOSE_PROJECT_NAME}-qa:local
+  init: true
+  pull_policy: never
+
+x-health: &health
+  interval: 2s
+  timeout: 3s
+  retries: 15
+
+x-db-url: &db-url postgres://qa:local-test-only@db:5432/booking_qa
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: qa
+      POSTGRES_PASSWORD: local-test-only
+      POSTGRES_DB: booking_qa
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./qa/seed.sql:/docker-entrypoint-initdb.d/01-seed.sql:ro
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD-SHELL',
+          'PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -U qa -d booking_qa -Atc "SELECT count(*) FROM listing_seed" | grep -qx 20',
+        ]
+      retries: 45
+  listings:
+    environment:
+      QA_DATABASE_URL: *db-url
+    depends_on:
+      db: { condition: service_healthy }
+    <<: *service
+    command: ['node', '--import', 'tsx', 'lab/server.ts']
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4317/v1/listings').then(r=>process.exit(r.ok?0:1))",
+        ]
+  gateway:
+    <<: *service
+    command: ['node', '--import', 'tsx', 'qa/gateway.ts']
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4318/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+  booking:
+    <<: *service
+    command: ['node', '--import', 'tsx', 'qa/booking.ts']
+    environment:
+      QA_LISTINGS_URL: http://listings:4317
+      QA_GATEWAY_URL: http://gateway:4318
+    depends_on:
+      listings: { condition: service_healthy }
+      gateway: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4319/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+  tests:
+    <<: *service
+    build:
+      context: .
+      dockerfile: qa/Dockerfile
+    command: ['npm', 'run', 'qa:local']
+    environment:
+      QA_DATABASE_URL: *db-url
+      QUALITY_EVENTS: docker
+      QA_BOOKING_URL: http://booking:4319
+      QA_LISTINGS_URL: http://listings:4317
+    depends_on:
+      booking: { condition: service_healthy }
+    volumes:
+      - ./artifacts/${COMPOSE_PROJECT_NAME}:/work/artifacts/qa
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  data:

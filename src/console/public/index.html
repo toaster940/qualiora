@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orbit · Qualiora</title>
+    <link rel="icon" href="/orbit.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/icons.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#overview"
+          ><img src="/orbit.svg" width="35" height="35" alt="" /><span
+            >Orbit<small>by Qualiora</small></span
+          ></a
+        >
+        <nav>
+          <a href="#overview"><i data-lucide="layout-dashboard"></i>Overview</a
+          ><a href="#agents"><i data-lucide="workflow"></i>Agents</a
+          ><a href="#history"><i data-lucide="history"></i>Run history</a
+          ><a href="#reports"><i data-lucide="chart-no-axes-column"></i>Reports</a>
+        </nav>
+        <div class="account">
+          <span id="connection"><b class="dot"></b>Connecting</span
+          ><button
+            class="icon"
+            id="settings"
+            aria-label="Runner information"
+            title="Runner information"
+          >
+            <i data-lucide="settings-2"></i></button
+          ><span class="avatar" title="Local workspace">DS</span>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1 id="pageTitle">Run overview</h1>
+          <div class="meta">
+            <i data-lucide="folder-git-2"></i>Qualiora<span class="split"></span
+            ><i data-lucide="git-branch"></i><span id="branch"></span>
+          </div>
+        </div>
+        <div class="buttons">
+          <button id="docker" class="docker" hidden><i data-lucide="container"></i>Docker</button
+          ><button id="agent" class="agent"><i data-lucide="sparkles"></i>Run agent</button
+          ><button class="primary" id="launch"><i data-lucide="play"></i>New run</button>
+        </div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <section id="overview">
+        <div id="stages" class="card" hidden></div>
+        <div class="card summary">
+          <div class="summarytop">
+            <div>
+              <div class="flex">
+                <h2 id="suite">Waiting for a run</h2>
+                <span id="badge"></span>
+              </div>
+              <div class="meta" id="runmeta"></div>
+            </div>
+            <div class="buttons" id="controls"></div>
+          </div>
+          <div class="visuals">
+            <div class="metrics">
+              <div class="circle">
+                <svg viewBox="0 0 160 160">
+                  <circle class="track" cx="80" cy="80" r="70" />
+                  <circle class="arc" id="arc" cx="80" cy="80" r="70" pathLength="100" />
+                </svg>
+                <div><strong id="progress">—</strong><small id="ringText">Pass rate</small></div>
+              </div>
+              <div id="numbers"></div>
+            </div>
+            <div class="activity">
+              <div class="flex charthead">
+                <h3>Test activity</h3>
+                <span><b></b>Tests / sec</span>
+              </div>
+              <div id="chart"></div>
+              <div id="tip" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="panels">
+          <div class="card results">
+            <div class="paneltop">
+              <h2>Test results <span class="count" id="count">0</span></h2>
+              <div class="tools">
+                <label class="search"
+                  ><i data-lucide="search"></i
+                  ><input id="search" placeholder="Search tests" aria-label="Search tests" /></label
+                ><label class="select"
+                  ><i data-lucide="list-filter"></i
+                  ><select id="filter" aria-label="Test status">
+                    <option value="">All statuses</option>
+                    <option>Running</option>
+                    <option>Passed</option>
+                    <option>Failed</option>
+                    <option>Skipped</option>
+                    <option>Interrupted</option>
+                  </select></label
+                >
+              </div>
+            </div>
+            <div class="tablewrap" id="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Test name</th>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+              <p id="empty" class="empty" hidden></p>
+            </div>
+          </div>
+          <div class="console" id="terminal">
+            <div class="paneltop">
+              <h2><i data-lucide="terminal"></i>Live console</h2>
+              <div class="buttons">
+                <button
+                  id="follow"
+                  class="icon active"
+                  title="Follow latest output"
+                  aria-label="Follow latest output"
+                >
+                  <i data-lucide="arrow-down-to-line"></i></button
+                ><button class="icon" id="copy" title="Copy logs" aria-label="Copy logs">
+                  <i data-lucide="copy"></i></button
+                ><button
+                  class="icon"
+                  id="expand"
+                  aria-label="Expand console"
+                  title="Expand console"
+                >
+                  <i data-lucide="maximize-2"></i>
+                </button>
+              </div>
+            </div>
+            <div id="output" tabindex="0" aria-label="Console output"></div>
+            <div class="consolefoot">
+              <span id="consoleState"></span><button id="mode">Raw output</button
+              ><span id="lineCount"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="agents" hidden></section>
+      <section id="history" hidden></section>
+      <section id="reports" hidden></section>
+    </main>
+    <dialog id="dialog">
+      <div class="dtop">
+        <h2 id="dt"></h2>
+        <button class="icon" id="close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+  </body>
+</html>

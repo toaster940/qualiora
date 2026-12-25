@@ -15,11 +15,14 @@ test(
       cwd: projectRoot,
       stderr: 'pipe',
     });
-    const client = new Client({ name: 'quality-lab-integration', version: '1.0.0' });
+    const client = new Client({ name: 'qualiora-integration', version: '1.0.0' });
     try {
       await client.connect(transport);
       assert.deepEqual((await client.listTools()).tools.map((tool) => tool.name).sort(), [
         'list_tests',
+        'listings_context',
+        'propose_scenarios',
+        'quality_history',
         'read_summary',
         'run_tests',
       ]);
@@ -35,16 +38,20 @@ test(
       const executionResult = JSON.parse(executionContent[0]!.text);
       assert.equal(executionResult.exitCode, 0, executionResult.output);
       assert.equal(executionResult.timedOut, false);
-      assert.match(executionResult.output, /11 passed/);
+      assert.match(executionResult.output, /12 passed/);
       const invalid = await client.callTool({
         name: 'run_tests',
         arguments: { suite: 'arbitrary;command' },
       });
       assert.equal(invalid.isError, true);
-      assert.equal((await client.listResources()).resources[0]?.uri, 'quality-lab://features');
+      assert.equal((await client.listResources()).resources[0]?.uri, 'qualiora://features');
+      assert.match(
+        JSON.stringify(await client.readResource({ uri: 'qualiora://features' })),
+        /WebMCP/,
+      );
       assert.match(
         JSON.stringify(await client.readResource({ uri: 'quality-lab://features' })),
-        /WebMCP/,
+        /Qualiora/,
       );
       assert.equal((await client.listPrompts()).prompts[0]?.name, 'investigate-failure');
     } finally {

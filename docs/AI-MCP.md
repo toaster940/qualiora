@@ -1,14 +1,19 @@
-# Embedded agent and MCP
+# Qualiora agents and MCP
 
 ## Repository MCP server
 
-`npm run mcp` starts a stdio server. It supports the actual MCP handshake, tool discovery/calls, one feature resource and one failure-triage prompt. stdout is exclusively JSON-RPC; startup diagnostics go to stderr.
+`npm run mcp` starts a stdio server. It supports the actual MCP handshake, tool discovery/calls, the `qualiora://features` catalog and a failure-triage prompt. The earlier resource URI remains available for existing clients. stdout is exclusively JSON-RPC; startup diagnostics go to stderr.
 
-| Tool           | Arguments              | Behavior                                                         |
-| -------------- | ---------------------- | ---------------------------------------------------------------- |
-| `list_tests`   | `{ "suite": "api" }`   | Lists real tests with a 30-second limit                          |
-| `run_tests`    | `{ "suite": "smoke" }` | Runs tests with a 180-second limit and returns exit code/output  |
-| `read_summary` | `{}`                   | Reads `artifacts/summary.json`, or explicitly reports it missing |
+| Tool                | Arguments                | Behavior                                                         |
+| ------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `list_tests`        | `{ "suite": "api" }`     | Lists real tests with a 30-second limit                          |
+| `run_tests`         | `{ "suite": "smoke" }`   | Runs tests with a 180-second limit and returns exit code/output  |
+| `read_summary`      | `{}`                     | Reads `artifacts/summary.json`, or explicitly reports it missing |
+| `listings_context`  | `{}`                     | Read synthetic OpenAPI and domain guidance                       |
+| `propose_scenarios` | `{ "casesJson": "..." }` | Validate a JSON array and save a new unapproved draft            |
+| `quality_history`   | `{}`                     | Return up to ten recent Playwright summaries and issues          |
+
+See [review and regression](QUALITY.md#ai-workflow). Review the healer policy after regenerating the vendor prompts. Keep the rule against skipping failures or changing expected outcomes.
 
 Valid suites: `smoke`, `api`, `ui`, `bdd`. The BDD option discovers and executes native Cucumber features. Unknown tools, extra properties and arbitrary shell strings are rejected. Subprocesses use argument arrays with `shell: false`; output is bounded. Concurrent test commands from the same server process are rejected. Separate server processes still require separate checkouts/output directories. The subprocess receives no `OPENAI_API_KEY`.
 

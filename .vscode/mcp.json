@@ -1,6 +1,6 @@
 {
   "servers": {
-    "quality-lab": {
+    "qualiora": {
       "type": "stdio",
       "command": "node",
       "args": ["${workspaceFolder}/scripts/launch.cjs", "mcp"],

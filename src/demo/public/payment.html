@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Demo Payment | Qualiora</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="payment.css" />
+    <script src="payment.js" defer></script>
+  </head>
+  <body>
+    <header><a href="/">Qualiora</a><a href="components.html">UI component lab</a></header>
+    <main>
+      <h1>Demo payment</h1>
+      <section aria-labelledby="card-heading">
+        <h2 id="card-heading">Card details</h2>
+        <p id="card-help">Use the dummy values shown below.</p>
+        <form id="payment-form" autocomplete="off" aria-describedby="card-help">
+          <fieldset>
+            <legend>Demo card</legend>
+            <label
+              >Card number
+              <input
+                required
+                inputmode="numeric"
+                pattern="4242424242424242"
+                placeholder="4242424242424242"
+            /></label>
+            <label>Expiry date <input required pattern="12/30" placeholder="12/30" /></label>
+            <label
+              >CVV
+              <input type="password" required inputmode="numeric" pattern="123" placeholder="123"
+            /></label>
+            <button>Pay Now</button>
+          </fieldset>
+        </form>
+      </section>
+      <dialog id="otp-dialog" aria-labelledby="otp-heading">
+        <h2 id="otp-heading">Enter OTP</h2>
+        <p id="otp-help">Use the demo code 123456.</p>
+        <form id="otp-form" autocomplete="off">
+          <label
+            >OTP <input required inputmode="numeric" pattern="123456" aria-describedby="otp-help"
+          /></label>
+          <button>Submit OTP</button>
+          <button type="button" id="cancel-otp">Cancel</button>
+        </form>
+      </dialog>
+      <dialog id="payment-result" aria-labelledby="result-heading">
+        <h2 id="result-heading" tabindex="-1" autofocus>Payment status</h2>
+        <p role="status">
+          <span id="payment-spinner" class="payment-spinner" aria-hidden="true" hidden></span
+          ><span id="payment-message"></span>
+        </p>
+        <form method="dialog">
+          <button id="close-result" hidden>Close</button>
+        </form>
+      </dialog>
+    </main>
+  </body>
+</html>

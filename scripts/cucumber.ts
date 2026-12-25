@@ -1,3 +1,6 @@
+import { afterRun } from '../src/agent/failures.js';
+import { redact } from '../src/reporters/quality.js';
+import { env } from '../src/config/env.js';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -18,7 +21,7 @@ const reportDir = resolve(
 );
 await mkdir(reportDir, { recursive: true });
 await rm(resolve(reportDir, 'results.json'), { force: true });
-const service = discovery ? undefined : await ensureDemoService();
+const service = discovery || env.TEST_ENV !== 'local' ? undefined : await ensureDemoService();
 const start = Date.now();
 try {
   const child = spawn(
@@ -81,7 +84,7 @@ try {
             expectedStatus: 'passed',
             durationMs: steps.reduce((sum, step) => sum + (step.result?.duration ?? 0), 0) / 1e6,
             errors: steps.flatMap((step) =>
-              step.result?.error_message ? [step.result.error_message.slice(0, 3000)] : [],
+              step.result?.error_message ? [redact(step.result.error_message).slice(0, 3000)] : [],
             ),
           };
         }),
@@ -91,10 +94,12 @@ try {
       code = 1;
     }
     const summary = {
+      date: new Date().toISOString(),
       status: code === 0 ? 'passed' : 'failed',
       durationMs: Date.now() - start,
       tests,
     };
+    await afterRun(summary);
     await writeFile(resolve(reportDir, 'summary.json'), JSON.stringify(summary, null, 2));
     await writeFile(resolve(rootDir, 'artifacts/summary.json'), JSON.stringify(summary, null, 2));
   }

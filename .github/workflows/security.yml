@@ -1,0 +1,51 @@
+name: Supply chain and code checks
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '40 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm run --silent sbom > sbom.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependencies
+          path: sbom.json
+      - run: npm audit --audit-level=high
+      - if: always()
+        run: npm audit --prefix component-tests --audit-level=high
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          scan-type: fs
+          scanners: secret
+          exit-code: '1'
+      - run: docker build -f qa/Dockerfile -t booking-ci .
+      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          image-ref: booking-ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@v4

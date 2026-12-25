@@ -1,13 +1,13 @@
 import { test, expect } from '../fixtures.js';
 
 test.describe('shared-resource coordination', () => {
-  test.describe.configure({ lock: 'quality-lab-example' });
+  test.describe.configure({ lock: 'qualiora-example' });
   test(
     'test locks and annotations',
     { annotation: { type: 'release', description: 'Playwright 1.64 test locks' } },
     async ({ workspace, page }) => {
       await workspace.open();
-      await expect(page).toHaveTitle('Quality Lab');
+      await expect(page).toHaveTitle('Qualiora');
     },
   );
 });

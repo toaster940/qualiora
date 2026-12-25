@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Qualiora · Listings review</title>
+    <style>
+      body {
+        font: 16px/1.5 system-ui;
+        color: #142e40;
+        background: #f3f6f9;
+        max-width: 1100px;
+        padding: 4vw;
+        margin: auto;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+      }
+      section {
+        background: white;
+        padding: 20px;
+        border-radius: 14px;
+        min-width: 0;
+      }
+      textarea,
+      input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #8093a1;
+        border-radius: 8px;
+      }
+      textarea {
+        height: 58vh;
+        font: 14px/1.5 monospace;
+      }
+      button {
+        font: inherit;
+        background: #095b50;
+        color: white;
+        border: 0;
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 16px;
+        cursor: pointer;
+      }
+      h1,
+      h2 {
+        line-height: 1.2;
+      }
+      small {
+        color: #095b50;
+        font-weight: bold;
+      }
+      #message {
+        color: #942115;
+      }
+      @media (max-width: 720px) {
+        main {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <small>QUALIORA / LISTINGS API</small>
+    <h1>Review scenarios</h1>
+    <p id="model"></p>
+    <main>
+      <section>
+        <label for="cases">Edit proposed cases</label
+        ><textarea id="cases" spellcheck="false"></textarea>
+      </section>
+      <section>
+        <h2>Draft coverage</h2>
+        <p id="details"></p>
+        <p>
+          Estimates use the original draft. Check prices, IDs, ordering, negative cases and status
+          read-back against the domain rules. Execution verifies the edited cases.
+        </p>
+        <label for="reviewer">Reviewer</label><input id="reviewer" required />
+        <button id="approve">Approve and download JSON</button>
+        <p role="status" id="message"></p>
+      </section>
+    </main>
+    <script>
+      const draft = DRAFT_DATA;
+      const coverage = REVIEW_CONTEXT;
+      const get = (id) => document.getElementById(id);
+      get('model').textContent =
+        draft.model + ' · Prompt ' + draft.version + ' · ' + draft.cases.length + ' scenarios';
+      get('cases').value = JSON.stringify(draft.cases, null, 2);
+      get('details').textContent =
+        coverage.covered.length +
+        ' requirements matched. Missing requirements — ' +
+        (coverage.missing.join(', ') || 'none') +
+        '. Unused query parameters — ' +
+        (coverage.parameters.join(', ') || 'none') +
+        '.';
+      get('approve').onclick = () => {
+        try {
+          const reviewer = get('reviewer').value.trim();
+          if (!reviewer) throw Error('Enter your reviewer name.');
+          const cases = JSON.parse(get('cases').value);
+          if (!Array.isArray(cases) || !cases.length) throw Error('Include at least one case.');
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(
+            new Blob(
+              [
+                JSON.stringify(
+                  {
+                    ...draft,
+                    cases,
+                    approved: true,
+                    reviewer,
+                    reviewedAt: new Date().toISOString(),
+                  },
+                  null,
+                  2,
+                ),
+              ],
+              { type: 'application/json' },
+            ),
+          );
+          a.download = 'listings.approved.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          get('message').textContent =
+            'Run npm run agent:execute -- <path to download> before promoting the file.';
+        } catch (e) {
+          get('message').textContent = e.message;
+        }
+      };
+    </script>
+  </body>
+</html>

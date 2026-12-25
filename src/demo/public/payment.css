@@ -1,0 +1,43 @@
+dialog,
+fieldset {
+  border: 1px solid #66758c;
+  border-radius: 8px;
+}
+
+.payment-spinner:not([hidden]) {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.5em;
+  vertical-align: middle;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: payment-spin 0.8s linear infinite;
+}
+
+@keyframes payment-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payment-spinner {
+    animation: none;
+  }
+}
+
+fieldset,
+#payment-form {
+  min-inline-size: 0;
+  max-width: 100%;
+}
+@media (max-width: 500px) {
+  header {
+    gap: 1rem;
+  }
+  input {
+    width: 100%;
+  }
+}
