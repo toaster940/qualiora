@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 LABEL org.opencontainers.image.title="Qualiora booking services"
 WORKDIR /work
 COPY package.json package-lock.json ./
