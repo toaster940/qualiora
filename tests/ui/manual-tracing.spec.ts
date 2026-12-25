@@ -10,7 +10,7 @@ test('manual trace chunks for an isolated context', async ({ browser, baseURL },
     await context.tracing.startChunk({ title: 'Guest journey' });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page).toHaveTitle('Quality Lab');
+    await expect(page).toHaveTitle('Qualiora');
     const path = testInfo.outputPath('guest-trace.zip');
     await context.tracing.stopChunk({ path });
     await context.tracing.stop();

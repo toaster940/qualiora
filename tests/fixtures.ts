@@ -1,3 +1,4 @@
+import { account } from '../src/factories/data.js';
 import { test as base, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { TaskClient } from '../src/api/task-client.js';
@@ -25,19 +26,18 @@ export const test = base.extend<Fixtures>({
   api: async ({ request }, use) => {
     await expect(
       await request.post('/api/login', {
-        data: { email: 'qa@example.com', password: 'Playwright123!' },
+        data: account(),
       }),
     ).toBeOK();
     try {
       await use(new TaskClient(request));
     } finally {
-      await request.delete('/api/namespace');
+      await expect(await request.delete('/api/namespace')).toBeOK();
     }
   },
   workspace: async ({ page, namespace, api: _api }, use) => {
     await page.addInitScript((value) => localStorage.setItem('namespace', value), namespace);
     await use(new WorkspacePage(page));
-    await page.request.delete('/api/namespace');
   },
 });
 export { expect };

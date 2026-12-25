@@ -14,6 +14,7 @@ export default defineConfig({
   snapshotPathTemplate:
     '{testDir}/__screenshots__/{platform}/{projectName}/{testFilePath}/{arg}{ext}',
   reporter: [
+    ...(process.env.QUALITY_EVENTS ? [['./qa/live.ts'] as [string]] : []),
     ['list'],
     ['html', { open: 'never' }],
     ['json', { outputFile: 'artifacts/results.json' }],
@@ -33,13 +34,16 @@ export default defineConfig({
     timezoneId: 'UTC',
     colorScheme: 'light',
   },
-  webServer: {
-    command: `"${process.execPath}" node_modules/tsx/dist/cli.mjs src/demo/server.ts`,
-    url: `${env.BASE_URL}/api/health`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-    gracefulShutdown: { signal: 'SIGTERM', timeout: 3_000 },
-  },
+  webServer:
+    env.TEST_ENV !== 'local'
+      ? undefined
+      : {
+          command: `"${process.execPath}" node_modules/tsx/dist/cli.mjs src/demo/server.ts`,
+          url: `${env.BASE_URL}/api/health`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 30_000,
+          gracefulShutdown: { signal: 'SIGTERM', timeout: 3_000 },
+        },
   projects: [
     { name: 'setup', testMatch: '**/auth.setup.ts' },
     { name: 'api', testMatch: '**/api/**/*.spec.ts' },

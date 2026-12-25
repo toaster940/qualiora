@@ -1,8 +1,10 @@
-name: Playwright quality gates
+name: Qualiora quality gates
 on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '15 2 * * *'
 permissions:
   contents: read
 concurrency:
@@ -28,6 +30,7 @@ jobs:
       - run: npm run format:check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:integration
+      - run: npm run test:critical
   components:
     runs-on: ubuntu-latest
     defaults:
@@ -65,12 +68,28 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
+      - uses: actions/cache@v4
+        with:
+          path: artifacts/history
+          key: quality-${{ github.ref_name }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: quality-${{ github.ref_name }}-${{ matrix.shard }}-
       - run: npm run test:all -- --grep-invert @visual --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: blob-${{ matrix.shard }}
           path: blob-report
+          retention-days: 14
+      - if: always()
+        run: npm run quality:report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-${{ matrix.shard }}
+          path: |
+            artifacts/quality.html
+            artifacts/summary.json
+            artifacts/junit.xml
           retention-days: 14
   visual-windows:
     needs: quality
@@ -135,3 +154,51 @@ jobs:
           name: cucumber-${{ matrix.profile }}
           path: artifacts/cucumber
           retention-days: 14
+  services:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run qa:check
+      - run: npm run eval:check
+      - run: npm run eval:controls
+        env: { LAB_PROBES: '1' }
+      - run: npm run eval:regression
+      - run: npm run qa:local
+      - run: npm run test:performance
+      - if: github.event_name == 'schedule'
+        run: |
+          npm run test:performance -- stress
+          npm run test:performance -- spike
+          npm run test:performance -- soak
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: latency
+          path: artifacts/performance
+      - run: npm run qa:docker
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: service-results
+          path: |
+            artifacts/qa*
+            artifacts/lab/*.result.json
+            artifacts/lab/controls.json
+          retention-days: 7
+  visual-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npx playwright test tests/ui/visual.spec.ts --project=chromium
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diffs
+          path: test-results

@@ -41,7 +41,7 @@ test('popup, frames and shadow DOM', async ({ workspace, page }) => {
   const popupPromise = page.waitForEvent('popup');
   await page.getByRole('link', { name: 'Open help' }).click();
   const popup = await popupPromise;
-  await expect(popup.getByRole('heading', { name: 'Quality Lab help' })).toBeVisible();
+  await expect(popup.getByRole('heading', { name: 'Qualiora help' })).toBeVisible();
   await popup.close();
   const frame = page.frameLocator('iframe[title="Help frame"]');
   await frame.getByRole('button', { name: 'Acknowledge help' }).click();

@@ -1,3 +1,4 @@
+import { publish } from '../../qa/live.js';
 import {
   Before,
   After,
@@ -13,9 +14,31 @@ import { QAWorld, stopWorkerBrowser } from './world.js';
 
 setWorldConstructor(QAWorld);
 setDefaultTimeout(30_000);
+// Register first to finish after all scenario teardown hooks.
+After({ name: 'Live scenario result' }, function (this: QAWorld, { pickle, result }) {
+  const status =
+    result?.status === Status.PASSED
+      ? 'passed'
+      : result?.status === Status.SKIPPED
+        ? 'skipped'
+        : 'failed';
+  publish({
+    id: this.namespace,
+    name: pickle.name,
+    project: 'BDD · ' + this.parameters.browser,
+    status,
+    error: result?.message?.slice(0, 1800),
+  });
+});
 Before(
   { name: 'Isolated API context and scenario artifacts' },
   async function (this: QAWorld, { pickle }) {
+    publish({
+      id: this.namespace,
+      name: pickle.name,
+      project: 'BDD · ' + this.parameters.browser,
+      status: 'running',
+    });
     const slug = pickle.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')

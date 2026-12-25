@@ -1,4 +1,6 @@
-# Architecture and extension points
+# Qualiora architecture and extension points
+
+The [Qualiora CLI](../scripts/qualiora.mjs) and [Orbit catalog](../src/console/catalog.ts) use the same npm scripts. The [Docker runner](../scripts/docker.ts) builds the current workspace and runs fixed test profiles. The host receives events and reports through dedicated mounts.
 
 `Playwright runner → fixtures → page objects/API client → local demo server`
 

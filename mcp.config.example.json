@@ -1,12 +1,12 @@
 {
   "mcpServers": {
-    "quality-lab": {
+    "qualiora": {
       "command": "node",
-      "args": ["C:/absolute/path/playwright-ts-enterprise/scripts/launch.cjs", "mcp"]
+      "args": ["C:/absolute/path/qualiora/scripts/launch.cjs", "mcp"]
     },
     "playwright-browser": {
       "command": "node",
-      "args": ["C:/absolute/path/playwright-ts-enterprise/scripts/launch.cjs", "browser"]
+      "args": ["C:/absolute/path/qualiora/scripts/launch.cjs", "browser"]
     }
   }
 }

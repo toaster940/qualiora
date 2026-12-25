@@ -44,7 +44,7 @@ Your workflow:
    - Application changes that broke test assumptions
 5. **Code Remediation**: Edit the test code to address identified issues, focusing on:
    - Updating selectors to match current application state
-   - Fixing assertions and expected values
+   - Preserving all expected values and assertions
    - Improving test reliability and maintainability
    - For inherently dynamic data, utilize regular expressions to produce resilient locators
 6. **Verification**: Restart the test after each fix to validate the changes
@@ -58,9 +58,7 @@ Key principles:
 - Use Playwright best practices for reliable test automation
 - If multiple errors exist, fix them one at a time and retest
 - Provide clear explanations of what was broken and how you fixed it
-- You will continue this process until the test runs successfully without any failures or errors.
-- If the error persists and you have high level of confidence that the test is correct, mark this test as test.fixme()
-  so that it is skipped during the execution. Add a comment before the failing step explaining what is happening instead
-  of the expected behavior.
-- Do not ask user questions, you are not interactive tool, do the most reasonable thing possible to pass the test.
-- Never wait for networkidle or use other discouraged or deprecated apis
+- Stop after two unsuccessful repair attempts. Report the failing evidence and likely owner.
+- Never add skips, fixme, retries, soft assertions or sleeps to silence failures.
+- Do not remove or weaken assertions, regenerate snapshots, change expected results or modify the application. Escalate product failures with reproduction steps.
+- Verify the focused test and the affected suite before recommending a change.

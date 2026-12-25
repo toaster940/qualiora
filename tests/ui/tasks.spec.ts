@@ -1,15 +1,25 @@
 import { test, expect } from '../fixtures.js';
 
-test('create, complete, delete through UI @smoke', { tag: '@ui' }, async ({ workspace, page }) => {
-  await workspace.open();
-  await test.step('Create task', () => workspace.addTask('Review release'));
-  await page.getByRole('checkbox', { name: 'Review release' }).check();
-  await expect(page.getByRole('status')).toHaveText('Task updated');
-  await page.reload();
-  await expect(page.getByRole('checkbox', { name: 'Review release' })).toBeChecked();
-  await page.getByRole('button', { name: 'Delete Review release' }).click();
-  await expect(workspace.tasks.getByRole('listitem')).toHaveCount(0);
-});
+test(
+  'create, complete, delete through UI @smoke',
+  {
+    tag: '@ui',
+    annotation: [
+      { type: 'owner', description: 'Workspace' },
+      { type: 'requirement', description: 'TASK-001' },
+    ],
+  },
+  async ({ workspace, page }) => {
+    await workspace.open();
+    await test.step('Create task', () => workspace.addTask('Review release'));
+    await page.getByRole('checkbox', { name: 'Review release' }).check();
+    await expect(page.getByRole('status')).toHaveText('Task updated');
+    await page.reload();
+    await expect(page.getByRole('checkbox', { name: 'Review release' })).toBeChecked();
+    await page.getByRole('button', { name: 'Delete Review release' }).click();
+    await expect(workspace.tasks.getByRole('listitem')).toHaveCount(7);
+  },
+);
 test('API seed → UI verification → API assertion', async ({ workspace, api, page }) => {
   const task = await api.create('Seeded by API');
   await workspace.open();

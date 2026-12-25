@@ -1,0 +1,17 @@
+[
+  {
+    "id": "TASK-001",
+    "title": "Task lifecycle",
+    "owner": "Workspace"
+  },
+  {
+    "id": "AUTH-01",
+    "title": "Viewer permissions and session revocation",
+    "owner": "Identity"
+  },
+  {
+    "id": "PAY-02",
+    "title": "Keyboard accessible payment dialog",
+    "owner": "Payments"
+  }
+]

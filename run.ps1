@@ -17,7 +17,7 @@ if ($Task -in @('mcp', 'mcp:browser')) {
   & $nodePath 'scripts/launch.cjs' $mcpMode @TaskArgs
   exit $LASTEXITCODE
 }
-Write-Host "Using $(& $nodePath --version) at $nodePath for $Task"
+Write-Host "Qualiora · Using $(& $nodePath --version) at $nodePath for $Task"
 if ($Task -eq 'setup') {
   & $nodePath $npmCli ci
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { definitions, executeTool, toolNames } from '../tools/registry.js';
 
-const server = new McpServer({ name: 'quality-lab', version: '1.0.0' });
+const server = new McpServer({ name: 'qualiora', version: '1.0.0' });
 for (const name of toolNames) {
   const definition = definitions[name];
   server.registerTool(
@@ -11,7 +11,7 @@ for (const name of toolNames) {
       description: definition.description,
       inputSchema: definition.schema,
       annotations: {
-        readOnlyHint: name !== 'run_tests',
+        readOnlyHint: name !== 'run_tests' && name !== 'propose_scenarios',
         destructiveHint: false,
         openWorldHint: false,
       },
@@ -32,20 +32,20 @@ for (const name of toolNames) {
     },
   );
 }
-server.registerResource(
-  'feature-catalog',
-  'quality-lab://features',
-  { mimeType: 'text/markdown' },
-  async (uri) => ({
+// Keep existing clients working while advertising the Qualiora resource first.
+for (const [name, resource] of [
+  ['feature-catalog', 'qualiora://features'],
+  ['legacy-catalog', 'quality-lab://features'],
+] as const)
+  server.registerResource(name, resource, { mimeType: 'text/markdown' }, async (uri) => ({
     contents: [
       {
         uri: uri.href,
         mimeType: 'text/markdown',
-        text: 'Quality Lab: UI, API, auth state, fixtures, cross-browser/mobile, axe, screenshots, ARIA/AI refs, clocks, HAR, WebSockets, WebMCP, locks, CI sharding. Read docs/FEATURES.md for runnable examples.',
+        text: 'Qualiora: UI, API, auth state, fixtures, cross-browser/mobile, axe, screenshots, ARIA/AI refs, clocks, HAR, WebSockets, WebMCP, locks, CI sharding. Read docs/FEATURES.md for runnable examples.',
       },
     ],
-  }),
-);
+  }));
 server.registerPrompt(
   'investigate-failure',
   { description: 'Evidence-driven failure triage' },
@@ -63,4 +63,4 @@ server.registerPrompt(
 );
 await server.connect(new StdioServerTransport());
 // stdout belongs exclusively to MCP JSON-RPC. Diagnostics go to stderr.
-console.error('Quality Lab MCP server ready');
+console.error('Qualiora MCP server ready');

@@ -1,0 +1,7 @@
+{
+  "prompts": ["lab/prompts/v1.md", "lab/prompts/v2.md", "lab/prompts/v3.md"],
+  "swagger": "lab/openapi.json",
+  "requirements": "knowledge/requirements.json",
+  "rules": "lab/golden.ts",
+  "history": "artifacts/history"
+}

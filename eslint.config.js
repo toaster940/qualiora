@@ -16,6 +16,25 @@ export default tseslint.config(
     ],
   },
   js.configs.recommended,
+  {
+    files: ['src/console/public/*.js'],
+    languageOptions: {
+      globals: {
+        document: 'readonly',
+        window: 'readonly',
+        console: 'readonly',
+        location: 'readonly',
+        fetch: 'readonly',
+        lucide: 'readonly',
+        navigator: 'readonly',
+        EventSource: 'readonly',
+        ResizeObserver: 'readonly',
+        setInterval: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+      },
+    },
+  },
   ...tseslint.configs.recommended,
   {
     files: ['scripts/**/*.{mjs,cjs}'],
