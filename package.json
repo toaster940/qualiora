@@ -110,7 +110,7 @@
     "lucide": "1.94.0",
     "pg": "^8.23.1",
     "prettier": "3.9.10",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0"
   },
